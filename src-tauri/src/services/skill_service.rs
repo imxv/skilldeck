@@ -32,7 +32,39 @@ pub fn create(registry: &mut Registry, name: String, content: String) -> Result<
         origin_platform: "skilldeck".to_string(),
         tags: Vec::new(),
         managed: true,
+        is_dir: false,
         platforms: Default::default(),
+        created_at: now,
+        updated_at: now,
+    };
+
+    registry.skills.insert(skill.id, skill.clone());
+    Ok(skill)
+}
+
+pub fn adopt(
+    registry: &mut Registry,
+    name: String,
+    source_path: PathBuf,
+    origin_platform: String,
+    is_dir: bool,
+) -> Result<Skill> {
+    let id = Uuid::new_v4();
+    let now = Utc::now();
+
+    let mut platforms = std::collections::HashMap::new();
+    platforms.insert(origin_platform.clone(), true);
+
+    let skill = Skill {
+        id,
+        name,
+        source_path: source_path.clone(),
+        origin_path: source_path,
+        origin_platform,
+        tags: Vec::new(),
+        managed: false,
+        is_dir,
+        platforms,
         created_at: now,
         updated_at: now,
     };

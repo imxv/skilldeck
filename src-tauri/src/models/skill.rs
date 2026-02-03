@@ -13,6 +13,8 @@ pub struct Skill {
     pub origin_platform: String,
     pub tags: Vec<String>,
     pub managed: bool,
+    #[serde(default)]
+    pub is_dir: bool,
     pub platforms: HashMap<String, bool>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,

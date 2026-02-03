@@ -1,7 +1,8 @@
+use std::path::PathBuf;
 use uuid::Uuid;
 use crate::errors::SkillDeckError;
 use crate::models::Skill;
-use crate::services::{registry_store, skill_service, symlink_service};
+use crate::services::{discovery_service, registry_store, skill_service, symlink_service};
 use crate::AppState;
 
 fn parse_uuid(id: &str) -> Result<Uuid, String> {
@@ -90,4 +91,57 @@ pub fn save_skill_content(
     skill_service::update(&mut registry, id, content).map_err(String::from)?;
     registry_store::save(&registry).map_err(String::from)?;
     Ok(())
+}
+
+#[tauri::command]
+pub fn discover_skills(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<discovery_service::DiscoveredSkill>, String> {
+    let registry = state.registry.lock().map_err(|_| "lock poisoned")?;
+    discovery_service::scan_all(&state.adapters, &registry).map_err(String::from)
+}
+
+#[tauri::command]
+pub fn adopt_skill(
+    state: tauri::State<'_, AppState>,
+    name: String,
+    path: String,
+    platform: String,
+    is_dir: bool,
+) -> Result<Skill, String> {
+    let mut registry = state.registry.lock().map_err(|_| "lock poisoned")?;
+    let source_path = PathBuf::from(&path);
+    let adopted = skill_service::adopt(&mut registry, name, source_path, platform, is_dir)
+        .map_err(String::from)?;
+    registry_store::save(&registry).map_err(String::from)?;
+    symlink_service::apply_current_state(&registry, &state.adapters).map_err(String::from)?;
+    Ok(adopted)
+}
+
+#[derive(serde::Deserialize)]
+pub struct AdoptRequest {
+    pub name: String,
+    pub path: String,
+    pub platform: String,
+    pub is_dir: bool,
+}
+
+#[tauri::command]
+pub fn adopt_all_skills(
+    state: tauri::State<'_, AppState>,
+    skills: Vec<AdoptRequest>,
+) -> Result<Vec<Skill>, String> {
+    let mut registry = state.registry.lock().map_err(|_| "lock poisoned")?;
+    let mut adopted = Vec::with_capacity(skills.len());
+
+    for req in skills {
+        let source_path = PathBuf::from(&req.path);
+        let skill = skill_service::adopt(&mut registry, req.name, source_path, req.platform, req.is_dir)
+            .map_err(String::from)?;
+        adopted.push(skill);
+    }
+
+    registry_store::save(&registry).map_err(String::from)?;
+    symlink_service::apply_current_state(&registry, &state.adapters).map_err(String::from)?;
+    Ok(adopted)
 }

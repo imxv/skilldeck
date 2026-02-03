@@ -35,17 +35,25 @@ fn pick_link_path(
     used_names: &mut HashSet<String>,
 ) -> Result<PathBuf> {
     let base = sanitize_filename(&skill.name);
-    let base_md = if base.to_lowercase().ends_with(".md") {
-        base.clone()
-    } else {
-        format!("{base}.md")
-    };
 
     let mut candidates = VecDeque::new();
-    candidates.push_back(base_md);
-    candidates.push_back(format!("{base}-{}.md", short_id(skill.id)));
-    for n in 2..=50 {
-        candidates.push_back(format!("{base}-{n}.md"));
+    if skill.is_dir {
+        candidates.push_back(base.clone());
+        candidates.push_back(format!("{base}-{}", short_id(skill.id)));
+        for n in 2..=50 {
+            candidates.push_back(format!("{base}-{n}"));
+        }
+    } else {
+        let base_md = if base.to_lowercase().ends_with(".md") {
+            base.clone()
+        } else {
+            format!("{base}.md")
+        };
+        candidates.push_back(base_md);
+        candidates.push_back(format!("{base}-{}.md", short_id(skill.id)));
+        for n in 2..=50 {
+            candidates.push_back(format!("{base}-{n}.md"));
+        }
     }
 
     while let Some(candidate) = candidates.pop_front() {
