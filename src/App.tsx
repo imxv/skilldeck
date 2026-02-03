@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
-import { Sidebar } from './components/layout/Sidebar';
-import { Header } from './components/layout/Header';
-import { SkillList } from './components/skill/SkillList';
-import { SkillEditor } from './components/skill/SkillEditor';
-import { useAppStore } from './stores/app';
-import './App.css';
+import { useEffect } from "react";
+import { Sidebar } from "./components/layout/Sidebar";
+import { Header } from "./components/layout/Header";
+import { SkillList } from "./components/skill/SkillList";
+import { SkillEditor } from "./components/skill/SkillEditor";
+import { DiscoveryPanel } from "./components/skill/DiscoveryPanel";
+import { useAppStore } from "./stores/app";
+import "./App.css";
 
 function App() {
-  const { loadRegistry, selectedSkillId, isLoading } = useAppStore();
+  const { loadRegistry, selectedSkillId, isLoading, showDiscoveryPanel } = useAppStore();
 
   useEffect(() => {
     loadRegistry();
@@ -28,11 +29,11 @@ function App() {
         <div className="flex-1 flex flex-col min-w-0">
           <Header />
           <main className="flex-1 overflow-auto">
-            <SkillList />
+            {showDiscoveryPanel ? <DiscoveryPanel /> : <SkillList />}
           </main>
         </div>
         {selectedSkillId && (
-          <div className="w-[500px] shrink-0">
+          <div className="w-125 shrink-0">
             <SkillEditor />
           </div>
         )}

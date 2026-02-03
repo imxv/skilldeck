@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Skill, Scene, ViewMode } from '../types';
+import type { Skill, Scene, ViewMode, DiscoveredSkill } from '../types';
 import { registryAPI, skillAPI, sceneAPI } from '../lib/tauri';
 
 interface AppState {
@@ -11,6 +11,9 @@ interface AppState {
   editorContent: string;
   viewMode: ViewMode;
   isLoading: boolean;
+  discoveredSkills: DiscoveredSkill[];
+  isDiscovering: boolean;
+  showDiscoveryPanel: boolean;
 
   loadRegistry: () => Promise<void>;
   selectSkill: (id: string | null) => Promise<void>;
@@ -22,6 +25,10 @@ interface AppState {
   deleteScene: (id: string) => Promise<void>;
   activateScene: (id: string | null) => Promise<void>;
   setViewMode: (mode: ViewMode) => void;
+  discoverSkills: () => Promise<void>;
+  adoptSkill: (discovered: DiscoveredSkill) => Promise<void>;
+  adoptAllSkills: () => Promise<void>;
+  setShowDiscoveryPanel: (show: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -33,6 +40,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   editorContent: '',
   viewMode: 'grid',
   isLoading: false,
+  discoveredSkills: [],
+  isDiscovering: false,
+  showDiscoveryPanel: false,
 
   loadRegistry: async () => {
     set({ isLoading: true });
@@ -141,4 +151,58 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setViewMode: (mode) => set({ viewMode: mode }),
+
+  discoverSkills: async () => {
+    set({ isDiscovering: true });
+    try {
+      const discovered = await skillAPI.discover();
+      set({ discoveredSkills: discovered, showDiscoveryPanel: true });
+    } catch (e) {
+      console.error('Failed to discover skills:', e);
+    } finally {
+      set({ isDiscovering: false });
+    }
+  },
+
+  adoptSkill: async (discovered) => {
+    try {
+      const newSkill = await skillAPI.adopt(
+        discovered.name,
+        discovered.content_path,
+        discovered.platform,
+        discovered.is_dir
+      );
+      set((s) => ({
+        skills: [...s.skills, newSkill],
+        discoveredSkills: s.discoveredSkills.filter((d) => d.path !== discovered.path),
+      }));
+    } catch (e) {
+      console.error('Failed to adopt skill:', e);
+    }
+  },
+
+  adoptAllSkills: async () => {
+    const { discoveredSkills } = get();
+    if (discoveredSkills.length === 0) return;
+    try {
+      const adoptRequests = discoveredSkills.map((d) => ({
+        name: d.name,
+        path: d.content_path,
+        platform: d.platform,
+        is_dir: d.is_dir,
+      }));
+      console.log('Adopting skills:', adoptRequests);
+      const adopted = await skillAPI.adoptAll(adoptRequests);
+      console.log('Adopted skills:', adopted);
+      set((s) => ({
+        skills: [...s.skills, ...adopted],
+        discoveredSkills: [],
+      }));
+    } catch (e) {
+      console.error('Failed to adopt all skills:', e);
+      throw e;
+    }
+  },
+
+  setShowDiscoveryPanel: (show) => set({ showDiscoveryPanel: show }),
 }));

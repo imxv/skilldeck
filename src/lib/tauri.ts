@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { Registry, Skill, Scene } from '../types';
+import type { Registry, Skill, Scene, DiscoveredSkill, AdoptRequest } from '../types';
 
 export const skillAPI = {
   list: () => invoke<Skill[]>('list_skills'),
@@ -11,6 +11,11 @@ export const skillAPI = {
   getContent: (id: string) => invoke<string>('get_skill_content', { id }),
   saveContent: (id: string, content: string) =>
     invoke<void>('save_skill_content', { id, content }),
+  discover: () => invoke<DiscoveredSkill[]>('discover_skills'),
+  adopt: (name: string, path: string, platform: string, isDir: boolean) =>
+    invoke<Skill>('adopt_skill', { name, path, platform, isDir }),
+  adoptAll: (skills: AdoptRequest[]) =>
+    invoke<Skill[]>('adopt_all_skills', { skills }),
 };
 
 export const sceneAPI = {

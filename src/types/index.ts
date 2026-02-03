@@ -8,6 +8,7 @@ export interface Skill {
   origin_platform: string;
   tags: string[];
   managed: boolean;
+  is_dir: boolean;
   platforms: Record<string, boolean>;
   created_at: string;
   updated_at: string;
@@ -35,3 +36,18 @@ export interface Registry {
 }
 
 export type ViewMode = 'grid' | 'list';
+
+export interface DiscoveredSkill {
+  name: string;
+  path: string;
+  content_path: string;
+  platform: string;
+  is_dir: boolean;
+}
+
+export interface AdoptRequest {
+  name: string;
+  path: string;
+  platform: string;
+  is_dir: boolean;
+}

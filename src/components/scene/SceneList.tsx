@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 import { Trash2 } from 'lucide-react';
 
 export function SceneList() {
-  const { scenes, activeSceneId, activateScene, deleteScene } = useAppStore();
+  const { scenes, activeSceneId, activateScene, deleteScene, setShowDiscoveryPanel } = useAppStore();
 
   const sorted = [...scenes].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
@@ -16,14 +16,27 @@ export function SceneList() {
     }
   };
 
+  const handleActivate = (id: string) => {
+    setShowDiscoveryPanel(false);
+    activateScene(id);
+  };
+
   return (
     <div className="px-2 space-y-1">
       {sorted.map((scene) => (
-        <button
+        <div
           key={scene.id}
-          onClick={() => activateScene(scene.id)}
+          role="button"
+          tabIndex={0}
+          onClick={() => handleActivate(scene.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleActivate(scene.id);
+            }
+          }}
           className={cn(
-            'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors group',
+            'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors group cursor-pointer',
             activeSceneId === scene.id
               ? 'bg-slate-800 text-white'
               : 'text-slate-400 hover:bg-slate-800/50 hover:text-white',
@@ -42,7 +55,7 @@ export function SceneList() {
           >
             <Trash2 className="w-3 h-3" />
           </button>
-        </button>
+        </div>
       ))}
     </div>
   );

@@ -1,11 +1,11 @@
-import { Layers, Box, Settings, Plus } from 'lucide-react';
+import { Layers, Box, Settings, Plus, Search } from 'lucide-react';
 import { useAppStore } from '../../stores/app';
 import { cn } from '../../lib/utils';
 import { SceneList } from '../scene/SceneList';
 import { useState } from 'react';
 
 export function Sidebar() {
-  const { activeSceneId, activateScene, createScene } = useAppStore();
+  const { activeSceneId, activateScene, createScene, showDiscoveryPanel, setShowDiscoveryPanel } = useAppStore();
   const [showNewScene, setShowNewScene] = useState(false);
   const [newSceneName, setNewSceneName] = useState('');
 
@@ -31,16 +31,31 @@ export function Sidebar() {
         </div>
         <nav className="space-y-1 px-2 mb-6">
           <button
-            onClick={() => activateScene(null)}
+            onClick={() => {
+              setShowDiscoveryPanel(false);
+              activateScene(null);
+            }}
             className={cn(
               'w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors',
-              activeSceneId === null
+              !showDiscoveryPanel && activeSceneId === null
                 ? 'bg-slate-800 text-white'
                 : 'text-slate-400 hover:bg-slate-800/50 hover:text-white',
             )}
           >
             <Layers className="w-4 h-4" />
             All Skills
+          </button>
+          <button
+            onClick={() => setShowDiscoveryPanel(!showDiscoveryPanel)}
+            className={cn(
+              'w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors',
+              showDiscoveryPanel
+                ? 'bg-slate-800 text-white'
+                : 'text-slate-400 hover:bg-slate-800/50 hover:text-white',
+            )}
+          >
+            <Search className="w-4 h-4" />
+            Discover
           </button>
         </nav>
 
