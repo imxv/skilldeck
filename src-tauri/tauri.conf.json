@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "skilldeck",
+  "productName": "SkillDeck",
   "version": "0.1.0",
   "identifier": "com.sunmozong.skilldeck",
   "build": {
@@ -12,9 +12,12 @@
   "app": {
     "windows": [
       {
-        "title": "skilldeck",
-        "width": 800,
-        "height": 600
+        "title": "SkillDeck",
+        "label": "main",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600
       }
     ],
     "security": {
