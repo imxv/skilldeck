@@ -22,7 +22,9 @@ function DiscoveredSkillRow({ skill }: { skill: DiscoveredSkill }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-1">
           <span className="font-medium text-white truncate">{skill.name}</span>
-          <PlatformBadge platform={skill.platform} />
+          {skill.platforms.map((p) => (
+            <PlatformBadge key={p} platform={p} />
+          ))}
           {skill.is_dir && (
             <span className="text-xs px-1.5 py-0.5 rounded bg-slate-600 text-slate-400">dir</span>
           )}
@@ -102,7 +104,7 @@ export function DiscoveryPanel() {
       ) : (
         <div className="flex-1 overflow-auto space-y-2">
           {discoveredSkills.map((skill) => (
-            <DiscoveredSkillRow key={skill.path} skill={skill} />
+            <DiscoveredSkillRow key={skill.name} skill={skill} />
           ))}
         </div>
       )}

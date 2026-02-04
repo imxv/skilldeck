@@ -46,14 +46,18 @@ pub fn adopt(
     registry: &mut Registry,
     name: String,
     source_path: PathBuf,
-    origin_platform: String,
+    origin_platforms: Vec<String>,
     is_dir: bool,
 ) -> Result<Skill> {
     let id = Uuid::new_v4();
     let now = Utc::now();
 
     let mut platforms = std::collections::HashMap::new();
-    platforms.insert(origin_platform.clone(), true);
+    for p in &origin_platforms {
+        platforms.insert(p.clone(), true);
+    }
+
+    let origin_platform = origin_platforms.first().cloned().unwrap_or_default();
 
     let skill = Skill {
         id,

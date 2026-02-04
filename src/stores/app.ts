@@ -169,12 +169,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       const newSkill = await skillAPI.adopt(
         discovered.name,
         discovered.content_path,
-        discovered.platform,
+        discovered.platforms,
         discovered.is_dir
       );
       set((s) => ({
         skills: [...s.skills, newSkill],
-        discoveredSkills: s.discoveredSkills.filter((d) => d.path !== discovered.path),
+        discoveredSkills: s.discoveredSkills.filter((d) => d.name !== discovered.name),
       }));
     } catch (e) {
       console.error('Failed to adopt skill:', e);
@@ -188,7 +188,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const adoptRequests = discoveredSkills.map((d) => ({
         name: d.name,
         path: d.content_path,
-        platform: d.platform,
+        platforms: d.platforms,
         is_dir: d.is_dir,
       }));
       console.log('Adopting skills:', adoptRequests);

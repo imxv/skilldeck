@@ -41,13 +41,13 @@ export interface DiscoveredSkill {
   name: string;
   path: string;
   content_path: string;
-  platform: string;
+  platforms: string[];
   is_dir: boolean;
 }
 
 export interface AdoptRequest {
   name: string;
   path: string;
-  platform: string;
+  platforms: string[];
   is_dir: boolean;
 }

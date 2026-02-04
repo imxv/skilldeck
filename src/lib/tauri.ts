@@ -12,8 +12,8 @@ export const skillAPI = {
   saveContent: (id: string, content: string) =>
     invoke<void>('save_skill_content', { id, content }),
   discover: () => invoke<DiscoveredSkill[]>('discover_skills'),
-  adopt: (name: string, path: string, platform: string, isDir: boolean) =>
-    invoke<Skill>('adopt_skill', { name, path, platform, isDir }),
+  adopt: (name: string, path: string, platforms: string[], isDir: boolean) =>
+    invoke<Skill>('adopt_skill', { name, path, platforms, isDir }),
   adoptAll: (skills: AdoptRequest[]) =>
     invoke<Skill[]>('adopt_all_skills', { skills }),
 };

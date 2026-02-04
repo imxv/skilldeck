@@ -106,12 +106,12 @@ pub fn adopt_skill(
     state: tauri::State<'_, AppState>,
     name: String,
     path: String,
-    platform: String,
+    platforms: Vec<String>,
     is_dir: bool,
 ) -> Result<Skill, String> {
     let mut registry = state.registry.lock().map_err(|_| "lock poisoned")?;
     let source_path = PathBuf::from(&path);
-    let adopted = skill_service::adopt(&mut registry, name, source_path, platform, is_dir)
+    let adopted = skill_service::adopt(&mut registry, name, source_path, platforms, is_dir)
         .map_err(String::from)?;
     registry_store::save(&registry).map_err(String::from)?;
     symlink_service::apply_current_state(&registry, &state.adapters).map_err(String::from)?;
@@ -122,7 +122,7 @@ pub fn adopt_skill(
 pub struct AdoptRequest {
     pub name: String,
     pub path: String,
-    pub platform: String,
+    pub platforms: Vec<String>,
     pub is_dir: bool,
 }
 
@@ -136,7 +136,7 @@ pub fn adopt_all_skills(
 
     for req in skills {
         let source_path = PathBuf::from(&req.path);
-        let skill = skill_service::adopt(&mut registry, req.name, source_path, req.platform, req.is_dir)
+        let skill = skill_service::adopt(&mut registry, req.name, source_path, req.platforms, req.is_dir)
             .map_err(String::from)?;
         adopted.push(skill);
     }
