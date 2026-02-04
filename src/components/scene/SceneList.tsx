@@ -1,18 +1,26 @@
+import { useState } from 'react';
 import { useAppStore } from '../../stores/app';
 import { cn } from '../../lib/utils';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Trash2 } from 'lucide-react';
 
 export function SceneList() {
   const { scenes, activeSceneId, activateScene, deleteScene, setShowDiscoveryPanel } = useAppStore();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const sorted = [...scenes].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
   );
 
-  const handleDelete = async (e: React.MouseEvent, id: string, name: string) => {
+  const handleDelete = (e: React.MouseEvent, id: string, name: string) => {
     e.stopPropagation();
-    if (confirm(`Delete scene "${name}"?`)) {
-      await deleteScene(id);
+    setDeleteTarget({ id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (deleteTarget) {
+      await deleteScene(deleteTarget.id);
+      setDeleteTarget(null);
     }
   };
 
@@ -57,6 +65,16 @@ export function SceneList() {
           </button>
         </div>
       ))}
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="删除场景"
+        message={`确定要删除场景「${deleteTarget?.name ?? ''}」吗？`}
+        confirmText="删除"
+        cancelText="取消"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { Skill } from '../../types';
 import { useAppStore } from '../../stores/app';
 import { PlatformToggle } from './PlatformToggle';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Trash2 } from 'lucide-react';
 
 interface SkillCardProps {
@@ -9,12 +11,16 @@ interface SkillCardProps {
 
 export function SkillCard({ skill }: SkillCardProps) {
   const { selectSkill, deleteSkill } = useAppStore();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const handleDelete = async (e: React.MouseEvent) => {
+  const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm(`Delete skill "${skill.name}"?`)) {
-      await deleteSkill(skill.id);
-    }
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    await deleteSkill(skill.id);
+    setShowDeleteConfirm(false);
   };
 
   return (
@@ -66,6 +72,16 @@ export function SkillCard({ skill }: SkillCardProps) {
           </span>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        title="卸载技能"
+        message={`确定要卸载技能「${skill.name}」吗？这将从所有应用中移除该技能。`}
+        confirmText="卸载"
+        cancelText="取消"
+        onConfirm={confirmDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   );
 }
